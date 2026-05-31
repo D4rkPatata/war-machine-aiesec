@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>War Machine · Revisor de CVs</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #181b22;
+      --panel-2: #1f232c;
+      --border: #2a2f3a;
+      --text: #e8eaed;
+      --muted: #9aa3b2;
+      --accent: #2f6df6;
+      --accent-2: #1a4fd0;
+      --ok: #2ecc71;
+      --err: #ff5c5c;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #1b2333 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 64px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 28px; }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: .3px;
+    }
+    header h1 span { color: var(--accent); }
+    header p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 26px 0 30px;
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .step .dot {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      transition: .2s;
+    }
+    .step.active { color: var(--text); }
+    .step.active .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .step.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .sep { width: 36px; height: 2px; background: var(--border); border-radius: 2px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fade .25s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+    input[type=text], input[type=email], textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color .15s;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 90px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .row { display: flex; gap: 14px; }
+    .row > div { flex: 1; }
+    @media (max-width: 560px) { .row { flex-direction: column; gap: 0; } }
+
+    .tabs { display: flex; gap: 8px; margin: 6px 0 14px; }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: .15s;
+    }
+    .tab.active { border-color: var(--accent); color: var(--text); background: #1c2536; }
+
+    .drop {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 26px;
+      text-align: center;
+      cursor: pointer;
+      transition: .15s;
+      background: var(--panel-2);
+    }
+    .drop:hover, .drop.over { border-color: var(--accent); background: #1c2536; }
+    .drop .big { font-size: 32px; }
+    .drop .fname { color: var(--ok); font-weight: 600; margin-top: 8px; }
+
+    .actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: .15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-2); }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .grow { flex: 1; }
+
+    .err {
+      background: rgba(255,92,92,.1);
+      border: 1px solid var(--err);
+      color: #ffb3b3;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 16px;
+      display: none;
+    }
+    .err.show { display: block; }
+
+    /* Spinner */
+    .loading { text-align: center; padding: 40px 0; }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading p { color: var(--muted); font-size: 14px; }
+
+    .subject-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .subject-box b { color: var(--muted); font-weight: 600; font-size: 12px; display: block; margin-bottom: 4px; }
+    #result-body { min-height: 320px; font-size: 13px; line-height: 1.5; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--ok); color: #052b15; font-weight: 600;
+      padding: 10px 18px; border-radius: 30px; font-size: 13px;
+      opacity: 0; pointer-events: none; transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1><span>War</span> Machine</h1>
+      <p>Revisor de CVs · Feedback ATS &amp; Modelo Harvard</p>
+    </header>
+
+    <div class="stepper">
+      <div class="step active" data-step="1"><span class="dot">1</span> Datos</div>
+      <div class="sep"></div>
+      <div class="step" data-step="2"><span class="dot">2</span> CV</div>
+      <div class="sep"></div>
+      <div class="step" data-step="3"><span class="dot">3</span> Resultado</div>
+    </div>
+
+    <div class="card">
+      <!-- PASO 1: DATOS -->
+      <div class="panel active" id="panel-1">
+        <label for="ep_name">Nombre completo del EP</label>
+        <input type="text" id="ep_name" placeholder="Ej: María Fernanda López" />
+
+        <label for="ep_email">Correo del EP</label>
+        <input type="email" id="ep_email" placeholder="maria.lopez@correo.com" />
+
+        <label for="reviewer_name">Nombre del revisor (firma)</label>
+        <input type="text" id="reviewer_name" placeholder="Ej: Daniel Pérez" />
+
+        <div class="row">
+          <div>
+            <label for="opp_name">Nombre o ID de la oportunidad</label>
+            <input type="text" id="opp_name" placeholder="Ej: Global Talent · IT-2024" />
+          </div>
+        </div>
+
+        <label for="opp_desc">Descripción de la oportunidad</label>
+        <textarea id="opp_desc" placeholder="Describe el rol, sector y requisitos clave..."></textarea>
+
+        <div class="err" id="err-1"></div>
+        <div class="actions">
+          <button class="btn-primary grow" onclick="goStep(2)">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: CV -->
+      <div class="panel" id="panel-2">
+        <div class="tabs">
+          <div class="tab active" id="tab-pdf" onclick="switchTab('pdf')">📄 Subir PDF</div>
+          <div class="tab" id="tab-text" onclick="switchTab('text')">✍️ Pegar texto</div>
+        </div>
+
+        <div id="mode-pdf">
+          <div class="drop" id="drop">
+            <div class="big">📤</div>
+            <div>Arrastrá tu CV en PDF o hacé clic para seleccionar</div>
+            <div class="fname" id="fname"></div>
+          </div>
+          <input type="file" id="cv_file" accept="application/pdf" style="display:none" />
+        </div>
+
+        <div id="mode-text" style="display:none">
+          <label for="cv_text">Texto del CV</label>
+          <textarea id="cv_text" placeholder="Pegá acá el contenido completo del CV..." style="min-height:220px"></textarea>
+        </div>
+
+        <div class="err" id="err-2"></div>
+        <div class="actions">
+          <button class="btn-ghost" onclick="goStep(1)">← Volver</button>
+          <button class="btn-primary grow" id="btn-generate" onclick="generate()">Analizar CV ⚡</button>
+        </div>
+      </div>
+
+      <!-- PASO 3: RESULTADO -->
+      <div class="panel" id="panel-3">
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Gemini está analizando el CV y redactando el feedback...</p>
+        </div>
+
+        <div id="result" style="display:none">
+          <div class="subject-box">
+            <b>ASUNTO</b>
+            <span id="result-subject"></span>
+          </div>
+          <label for="result-body">Correo generado (editable)</label>
+          <textarea id="result-body"></textarea>
+
+          <div class="err" id="err-3"></div>
+          <div class="actions">
+            <button class="btn-primary" onclick="openMail()">✉️ Abrir en correo</button>
+            <button class="btn-ghost" onclick="copyMail()">📋 Copiar</button>
+            <button class="btn-ghost grow" onclick="resetAll()">🔄 Nuevo análisis</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentStep = 1;
+    let cvMode = 'pdf';
+    let selectedFile = null;
+
+    function setStepper(step) {
+      document.querySelectorAll('.step').forEach(el => {
+        const s = parseInt(el.dataset.step);
+        el.classList.toggle('active', s === step);
+        el.classList.toggle('done', s < step);
+      });
+    }
+
+    function showPanel(step) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + step).classList.add('active');
+      currentStep = step;
+      setStepper(step);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+    function clearError(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function goStep(step) {
+      if (step === 2) {
+        clearError('err-1');
+        const name = val('ep_name'), email = val('ep_email'),
+              rev = val('reviewer_name'), opp = val('opp_name'), desc = val('opp_desc');
+        if (!name || !email || !rev || !opp || !desc) {
+          showError('err-1', 'Completá todos los campos antes de continuar.');
+          return;
+        }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          showError('err-1', 'Ingresá un correo del EP válido.');
+          return;
+        }
+      }
+      showPanel(step);
+    }
+
+    function val(id) { return document.getElementById(id).value.trim(); }
+
+    function switchTab(mode) {
+      cvMode = mode;
+      document.getElementById('tab-pdf').classList.toggle('active', mode === 'pdf');
+      document.getElementById('tab-text').classList.toggle('active', mode === 'text');
+      document.getElementById('mode-pdf').style.display = mode === 'pdf' ? 'block' : 'none';
+      document.getElementById('mode-text').style.display = mode === 'text' ? 'block' : 'none';
+    }
+
+    // Drag & drop / file picker
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('cv_file');
+    drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', e => {
+      e.preventDefault();
+      drop.classList.remove('over');
+      if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) setFile(fileInput.files[0]);
+    });
+    function setFile(file) {
+      if (file.type !== 'application/pdf') {
+        showError('err-2', 'El archivo debe ser un PDF.');
+        return;
+      }
+      clearError('err-2');
+      selectedFile = file;
+      document.getElementById('fname').textContent = '✓ ' + file.name;
+    }
+
+    async function generate() {
+      clearError('err-2');
+      const cvText = val('cv_text');
+      if (cvMode === 'pdf' && !selectedFile) {
+        showError('err-2', 'Subí un PDF del CV o cambiá a la pestaña de texto.');
+        return;
+      }
+      if (cvMode === 'text' && !cvText) {
+        showError('err-2', 'Pegá el texto del CV o cambiá a la pestaña de PDF.');
+        return;
+      }
+
+      showPanel(3);
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('result').style.display = 'none';
+      clearError('err-3');
+
+      const fd = new FormData();
+      fd.append('ep_name', val('ep_name'));
+      fd.append('ep_email', val('ep_email'));
+      fd.append('reviewer_name', val('reviewer_name'));
+      fd.append('opp_name', val('opp_name'));
+      fd.append('opp_desc', val('opp_desc'));
+      if (cvMode === 'pdf' && selectedFile) {
+        fd.append('cv_file', selectedFile);
+      } else {
+        fd.append('cv_text', cvText);
+      }
+
+      try {
+        const res = await fetch('/api/generate', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Ocurrió un error al generar el feedback.');
+        }
+        document.getElementById('result-subject').textContent = data.subject;
+        document.getElementById('result-body').value = data.body;
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+      } catch (e) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+        showError('err-3', e.message);
+      }
+    }
+
+    function openMail() {
+      const to = val('ep_email');
+      const subject = document.getElementById('result-subject').textContent;
+      const body = document.getElementById('result-body').value;
+      // Abre siempre el redactor de Gmail en una pestaña nueva.
+      const link = `https://mail.google.com/mail/?view=cm&fs=1`
+        + `&to=${encodeURIComponent(to)}`
+        + `&su=${encodeURIComponent(subject)}`
+        + `&body=${encodeURIComponent(body)}`;
+      window.open(link, '_blank');
+    }
+
+    async function copyMail() {
+      const subject = document.getElementById('result-subject').textContent;
+      const body = document.getElementById('result-body').value;
+      const full = `Asunto: ${subject}\n\n${body}`;
+      try {
+        await navigator.clipboard.writeText(full);
+        toast('Correo copiado al portapapeles ✓');
+      } catch {
+        const ta = document.getElementById('result-body');
+        ta.select();
+        document.execCommand('copy');
+        toast('Correo copiado ✓');
+      }
+    }
+
+    function resetAll() {
+      ['ep_name','ep_email','reviewer_name','opp_name','opp_desc','cv_text','result-body'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      selectedFile = null;
+      fileInput.value = '';
+      document.getElementById('fname').textContent = '';
+      document.getElementById('result-subject').textContent = '';
+      ['err-1','err-2','err-3'].forEach(clearError);
+      switchTab('pdf');
+      showPanel(1);
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>

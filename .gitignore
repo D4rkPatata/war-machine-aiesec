@@ -1,0 +1,16 @@
+# Variables de entorno (nunca subir las claves)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Vercel
+.vercel/
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
