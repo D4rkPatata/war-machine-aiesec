@@ -9,6 +9,13 @@ __pycache__/
 # Vercel
 .vercel/
 
+# Salida del script de prueba (CVs reales, no van al repo)
+salida_prueba/
+
+# CVs reales de prueba: son datos personales de EPs.
+samples/*.pdf
+samples/*.docx
+
 # Sistema operativo / editores
 .DS_Store
 Thumbs.db

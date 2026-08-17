@@ -1,42 +1,26 @@
-annotated-doc==0.0.4
-annotated-types==0.7.0
-anyio==4.13.0
-certifi==2026.5.20
-cffi==2.0.0
-charset-normalizer==3.4.7
-click==8.4.1
-colorama==0.4.6
-cryptography==48.0.0
+# Solo dependencias directas: pip resuelve las transitivas.
+# El archivo anterior era un `pip freeze` con ~15 paquetes que quedaron
+# huérfanos al sacar google-generativeai (grpcio, google-api-python-client,
+# httplib2, uritemplate...). En Vercel cada MB del bundle cuenta.
+
 fastapi==0.136.3
-google-ai-generativelanguage==0.6.15
-google-api-core==2.30.3
-google-api-python-client==2.197.0
-google-auth==2.53.0
-google-auth-httplib2==0.4.0
-google-generativeai==0.8.6
-googleapis-common-protos==1.75.0
-grpcio==1.80.0
-grpcio-status==1.71.2
-h11==0.16.0
-httplib2==0.31.2
-idna==3.17
-proto-plus==1.28.0
-protobuf==5.29.6
-pyasn1==0.6.3
-pyasn1_modules==0.4.2
-pycparser==3.0
-pydantic==2.13.4
-pydantic_core==2.46.4
-PyMuPDF==1.27.2.3
-pyparsing==3.3.2
-python-docx
-python-dotenv==1.2.2
-python-multipart==0.0.29
-requests==2.34.2
-starlette==1.2.1
-tqdm==4.67.3
-typing-inspection==0.4.2
-typing_extensions==4.15.0
-uritemplate==4.2.0
-urllib3==2.7.0
 uvicorn==0.48.0
+python-multipart==0.0.29
+pydantic==2.13.4
+pydantic-settings==2.15.0
+python-dotenv==1.2.2
+
+# SDK oficial actual. Reemplaza a google-generativeai, que está deprecado y
+# no soporta bien structured output con schemas Pydantic.
+google-genai==2.18.1
+
+# Parsing de CVs
+PyMuPDF==1.27.2.3
+python-docx==1.2.0
+
+# Render del .docx final
+docxtpl==0.20.2
+
+# NOTA: nada de sentence-transformers ni numpy. Los embeddings salen de la
+# API de Gemini (cuota independiente) y el coseno está en Python puro:
+# torch pesa ~800MB y no entra en una función serverless.

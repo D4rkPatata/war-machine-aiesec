@@ -3,181 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>War Machine · Revisor de CVs</title>
+  <title>War Machine · CV Matcher IA</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #181b22;
-      --panel-2: #1f232c;
-      --border: #2a2f3a;
-      --text: #e8eaed;
-      --muted: #9aa3b2;
-      --accent: #2f6df6;
-      --accent-2: #1a4fd0;
-      --ok: #2ecc71;
-      --err: #ff5c5c;
-      --radius: 14px;
+      --bg: #0f1115; --panel: #181b22; --panel-2: #1f232c; --border: #2a2f3a;
+      --text: #e8eaed; --muted: #9aa3b2; --accent: #2f6df6; --accent-2: #1a4fd0;
+      --ok: #2ecc71; --warn: #f5a623; --err: #ff5c5c; --radius: 14px;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
       background: radial-gradient(1200px 600px at 50% -10%, #1b2333 0%, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 32px 16px 64px;
+      color: var(--text); min-height: 100vh; padding: 32px 16px 64px;
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 28px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
     header h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: .3px; }
     header h1 span { color: var(--accent); }
     header p { margin: 0; color: var(--muted); font-size: 14px; }
 
-    /* ── Config button ── */
-    .btn-config {
-      position: fixed;
-      top: 18px; right: 18px;
-      width: 40px; height: 40px;
-      border-radius: 50%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 18px;
-      display: grid; place-items: center;
-      cursor: pointer;
-      z-index: 90;
-      transition: .15s;
-    }
-    .btn-config:hover { border-color: var(--accent); color: var(--text); }
-
-    /* ── Drawer backdrop ── */
-    .drawer-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,.55);
-      z-index: 95;
-      opacity: 0; pointer-events: none;
-      transition: opacity .25s;
-    }
-    .drawer-backdrop.show { opacity: 1; pointer-events: all; }
-
-    /* ── Config drawer ── */
-    .drawer {
-      position: fixed;
-      top: 0; right: 0; bottom: 0;
-      width: 480px; max-width: 100vw;
-      background: var(--panel);
-      border-left: 1px solid var(--border);
-      box-shadow: -10px 0 40px rgba(0,0,0,.45);
-      z-index: 100;
-      display: flex; flex-direction: column;
-      transform: translateX(100%);
-      transition: transform .3s cubic-bezier(.4,0,.2,1);
-    }
-    .drawer.open { transform: translateX(0); }
-
-    .drawer-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 20px;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .drawer-header h2 { margin: 0; font-size: 15px; font-weight: 700; }
-
-    .drawer-close {
-      width: 30px; height: 30px;
-      border-radius: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 14px;
-      display: grid; place-items: center;
-      cursor: pointer; transition: .15s;
-    }
-    .drawer-close:hover { border-color: var(--err); color: var(--err); }
-
-    .drawer-body {
-      flex: 1; overflow-y: auto;
-      padding: 18px 20px 8px;
-    }
-    .drawer-body::-webkit-scrollbar { width: 5px; }
-    .drawer-body::-webkit-scrollbar-track { background: transparent; }
-    .drawer-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-    .drawer-desc {
-      font-size: 12px; color: var(--muted);
-      margin: 0 0 16px; line-height: 1.6;
-    }
-
-    .cfg-section { margin-bottom: 18px; }
-    .cfg-section-title {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 10px; font-weight: 700;
-      letter-spacing: .7px; text-transform: uppercase;
-      color: var(--accent); margin-bottom: 4px;
-    }
-    .cfg-section-hint { font-size: 11px; color: var(--muted); margin: 0 0 6px; }
-    .cfg-section textarea {
-      width: 100%;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 12px;
-      font-family: 'Consolas', 'Courier New', monospace;
-      line-height: 1.55;
-      resize: vertical;
-      transition: border-color .15s;
-    }
-    .cfg-section textarea:focus { outline: none; border-color: var(--accent); }
-
-    .vars-box {
-      background: rgba(47,109,246,.07);
-      border: 1px solid rgba(47,109,246,.22);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 11px; color: var(--muted); line-height: 1.9;
-    }
-    .vars-box strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 11px; }
-    .vars-box code {
-      background: rgba(47,109,246,.18);
-      color: #7fb3ff;
-      padding: 1px 5px; border-radius: 4px; font-size: 11px;
-    }
-
-    .drawer-footer {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      display: flex; gap: 10px;
-      flex-shrink: 0;
-    }
-
-    /* ── Stepper ── */
-    .stepper {
-      display: flex; align-items: center; justify-content: center;
-      gap: 8px; margin: 26px 0 30px;
-    }
-    .step {
-      display: flex; align-items: center; gap: 8px;
-      color: var(--muted); font-size: 13px; font-weight: 600;
-    }
+    .stepper { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 26px 0 30px; }
+    .step { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
     .step .dot {
-      width: 30px; height: 30px; border-radius: 50%;
-      display: grid; place-items: center;
-      background: var(--panel-2); border: 1px solid var(--border);
-      font-size: 13px; transition: .2s;
+      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--panel-2); border: 1px solid var(--border); font-size: 13px; transition: .2s;
     }
     .step.active { color: var(--text); }
     .step.active .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
     .step.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
     .sep { width: 36px; height: 2px; background: var(--border); border-radius: 2px; }
 
-    /* ── Card & panels ── */
     .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 26px;
-      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 26px; box-shadow: 0 18px 40px rgba(0,0,0,.35);
     }
     .panel { display: none; }
     .panel.active { display: block; animation: fade .25s ease; }
@@ -186,29 +44,27 @@
     label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
     input[type=text], input[type=email], textarea {
       width: 100%; background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 10px; color: var(--text); padding: 12px 14px;
-      font-size: 14px; font-family: inherit; transition: border-color .15s;
+      border-radius: 10px; color: var(--text); padding: 12px 14px; font-size: 14px;
+      font-family: inherit; transition: border-color .15s;
     }
     input:focus, textarea:focus { outline: none; border-color: var(--accent); }
     textarea { resize: vertical; min-height: 90px; }
-
     .row { display: flex; gap: 14px; }
     .row > div { flex: 1; }
     @media (max-width: 560px) { .row { flex-direction: column; gap: 0; } }
+    .hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 
     .tabs { display: flex; gap: 8px; margin: 6px 0 14px; }
     .tab {
-      flex: 1; text-align: center; padding: 10px;
-      border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); cursor: pointer;
+      flex: 1; text-align: center; padding: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2); cursor: pointer;
       font-size: 13px; font-weight: 600; color: var(--muted); transition: .15s;
     }
     .tab.active { border-color: var(--accent); color: var(--text); background: #1c2536; }
 
     .drop {
-      border: 2px dashed var(--border); border-radius: 12px;
-      padding: 26px; text-align: center; cursor: pointer;
-      transition: .15s; background: var(--panel-2);
+      border: 2px dashed var(--border); border-radius: 12px; padding: 26px;
+      text-align: center; cursor: pointer; transition: .15s; background: var(--panel-2);
     }
     .drop:hover, .drop.over { border-color: var(--accent); background: #1c2536; }
     .drop .big { font-size: 32px; }
@@ -216,125 +72,82 @@
 
     .actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
     button {
-      border: none; border-radius: 10px; padding: 12px 18px;
-      font-size: 14px; font-weight: 600; cursor: pointer;
-      font-family: inherit; transition: .15s;
+      border: none; border-radius: 10px; padding: 12px 18px; font-size: 14px;
+      font-weight: 600; cursor: pointer; font-family: inherit; transition: .15s;
     }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-2); }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .btn-ghost:hover { border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #052b15; }
     button:disabled { opacity: .5; cursor: not-allowed; }
     .grow { flex: 1; }
 
-    .err {
-      background: rgba(255,92,92,.1); border: 1px solid var(--err);
-      color: #ffb3b3; padding: 12px 14px; border-radius: 10px;
-      font-size: 13px; margin-top: 16px; display: none;
-    }
-    .err.show { display: block; }
+    .msg { padding: 12px 14px; border-radius: 10px; font-size: 13px; margin-top: 16px; display: none; }
+    .msg.show { display: block; }
+    .err { background: rgba(255,92,92,.1); border: 1px solid var(--err); color: #ffb3b3; }
+    .warn { background: rgba(245,166,35,.1); border: 1px solid var(--warn); color: #ffd79a; }
 
     .loading { text-align: center; padding: 40px 0; }
     .spinner {
-      width: 44px; height: 44px;
-      border: 4px solid var(--border); border-top-color: var(--accent);
-      border-radius: 50%; margin: 0 auto 16px;
-      animation: spin 1s linear infinite;
+      width: 44px; height: 44px; border: 4px solid var(--border); border-top-color: var(--accent);
+      border-radius: 50%; margin: 0 auto 16px; animation: spin 1s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .loading p { color: var(--muted); font-size: 14px; }
+    .loading p { color: var(--muted); font-size: 14px; margin: 0 0 4px; }
+    .loading .sub { font-size: 12px; opacity: .7; }
+
+    .bloque { margin-bottom: 24px; }
+    .bloque h3 {
+      font-size: 11px; letter-spacing: .8px; text-transform: uppercase;
+      color: var(--accent); margin: 0 0 10px; font-weight: 700;
+    }
+
+    .descarga {
+      display: flex; align-items: center; gap: 14px; background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    }
+    .descarga .icono { font-size: 30px; }
+    .descarga .meta { flex: 1; min-width: 0; }
+    .descarga .meta b { display: block; font-size: 14px; word-break: break-all; }
+    .descarga .meta span { font-size: 12px; color: var(--muted); }
+
+    ul.sugerencias { list-style: none; padding: 0; margin: 0; }
+    ul.sugerencias li {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.55;
+    }
+    ul.sugerencias li.sug { border-left-color: var(--warn); }
+    ul.sugerencias li .tag {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .5px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
+    }
 
     .subject-box {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 14px;
-      font-size: 14px; margin-bottom: 14px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-size: 14px; margin-bottom: 12px;
     }
-    .subject-box b { color: var(--muted); font-weight: 600; font-size: 12px; display: block; margin-bottom: 4px; }
-    #result-body { min-height: 320px; font-size: 13px; line-height: 1.5; }
+    .subject-box b { color: var(--muted); font-weight: 600; font-size: 11px; display: block; margin-bottom: 4px; }
+    #cuerpo-correo { min-height: 260px; font-size: 13px; line-height: 1.55; }
 
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: var(--ok); color: #052b15; font-weight: 600;
-      padding: 10px 18px; border-radius: 30px; font-size: 13px;
-      opacity: 0; pointer-events: none; transition: .25s;
+      background: var(--ok); color: #052b15; font-weight: 600; padding: 10px 18px;
+      border-radius: 30px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
   </style>
 </head>
 <body>
-
-  <!-- ── Config button ─────────────────────────────────── -->
-  <button class="btn-config" onclick="openDrawer()" title="Configuración del prompt">⚙️</button>
-
-  <!-- ── Drawer backdrop ───────────────────────────────── -->
-  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
-
-  <!-- ── Config drawer ─────────────────────────────────── -->
-  <div class="drawer" id="config-drawer">
-    <div class="drawer-header">
-      <h2>⚙️ Configuración del Prompt</h2>
-      <button class="drawer-close" onclick="closeDrawer()">✕</button>
-    </div>
-
-    <div class="drawer-body">
-      <p class="drawer-desc">
-        Editá las secciones del prompt que se envían a Gemini en cada análisis.
-        Los cambios se guardan en tu navegador automáticamente.
-      </p>
-
-      <div class="cfg-section">
-        <div class="cfg-section-title">1 · Rol del analista</div>
-        <p class="cfg-section-hint">Identidad y objetivo de la IA.</p>
-        <textarea id="cfg-rol" rows="4"></textarea>
-      </div>
-
-      <div class="cfg-section">
-        <div class="cfg-section-title">2 · Reglas de revisión</div>
-        <p class="cfg-section-hint">Criterios específicos para evaluar el CV.</p>
-        <textarea id="cfg-reglas" rows="10"></textarea>
-      </div>
-
-      <div class="cfg-section">
-        <div class="cfg-section-title">3 · Criterio de tono</div>
-        <p class="cfg-section-hint">Dureza o empatía según el perfil del candidato.</p>
-        <textarea id="cfg-tono" rows="4"></textarea>
-      </div>
-
-      <div class="cfg-section">
-        <div class="cfg-section-title">4 · Estructura del correo</div>
-        <p class="cfg-section-hint">Formato y orden del correo generado. Usá las variables de abajo.</p>
-        <textarea id="cfg-estructura" rows="16"></textarea>
-      </div>
-
-      <div class="cfg-section">
-        <div class="cfg-section-title">5 · Otros límites</div>
-        <p class="cfg-section-hint">Restricciones de extensión, bullets, idioma, etc.</p>
-        <textarea id="cfg-limites" rows="7"></textarea>
-      </div>
-
-      <div class="vars-box">
-        <strong>Variables disponibles (sección 4)</strong>
-        <code>{ep_name}</code> Nombre completo &nbsp;·&nbsp;
-        <code>{ep_first_name}</code> Primer nombre &nbsp;·&nbsp;
-        <code>{reviewer_name}</code> Nombre del revisor
-      </div>
-    </div>
-
-    <div class="drawer-footer">
-      <button class="btn-ghost" onclick="resetPrompt()">↺ Restaurar por defecto</button>
-      <button class="btn-primary grow" onclick="savePrompt()">Guardar cambios ✓</button>
-    </div>
-  </div>
-
-  <!-- ── Main app ───────────────────────────────────────── -->
   <div class="wrap">
     <header>
       <h1><span>War</span> Machine</h1>
-      <p>Revisor de CVs · Feedback ATS &amp; Modelo Harvard</p>
+      <p>Adapta el CV a una oportunidad concreta · sin inventar nada</p>
     </header>
 
     <div class="stepper">
-      <div class="step active" data-step="1"><span class="dot">1</span> Datos</div>
+      <div class="step active" data-step="1"><span class="dot">1</span> Oportunidad</div>
       <div class="sep"></div>
       <div class="step" data-step="2"><span class="dot">2</span> CV</div>
       <div class="sep"></div>
@@ -342,44 +155,52 @@
     </div>
 
     <div class="card">
-      <!-- PASO 1: DATOS -->
+      <!-- PASO 1 -->
       <div class="panel active" id="panel-1">
-        <label for="ep_name">Nombre completo del EP</label>
-        <input type="text" id="ep_name" placeholder="Ej: María Fernanda López" />
-
-        <label for="ep_email">Correo del EP</label>
-        <input type="email" id="ep_email" placeholder="maria.lopez@correo.com" />
-
-        <label for="reviewer_name">Nombre del revisor (firma)</label>
-        <input type="text" id="reviewer_name" placeholder="Ej: Daniel Pérez" />
+        <div class="row">
+          <div>
+            <label for="ep_name">Nombre completo del EP</label>
+            <input type="text" id="ep_name" placeholder="Ej: María Fernanda López" />
+          </div>
+          <div>
+            <label for="ep_email">Correo del EP</label>
+            <input type="email" id="ep_email" placeholder="maria.lopez@correo.com" />
+          </div>
+        </div>
 
         <div class="row">
+          <div>
+            <label for="reviewer_name">Tu nombre (firma del correo)</label>
+            <input type="text" id="reviewer_name" placeholder="Ej: Daniel Pérez" />
+          </div>
           <div>
             <label for="opp_name">Nombre o ID de la oportunidad</label>
             <input type="text" id="opp_name" placeholder="Ej: Global Talent · IT-2024" />
           </div>
         </div>
 
-        <label for="opp_desc">Descripción de la oportunidad</label>
-        <textarea id="opp_desc" placeholder="Describe el rol, sector y requisitos clave..."></textarea>
+        <label for="opp_desc">Descripción y responsabilidades de la oportunidad</label>
+        <textarea id="opp_desc" style="min-height:160px"
+          placeholder="Pegá acá el texto completo del puesto: responsabilidades, requisitos obligatorios y deseables..."></textarea>
+        <p class="hint">Mientras más detalle pegues, mejor queda el CV adaptado y más precisas son las preguntas.</p>
 
-        <div class="err" id="err-1"></div>
+        <div class="msg err" id="err-1"></div>
         <div class="actions">
-          <button class="btn-primary grow" onclick="goStep(2)">Continuar →</button>
+          <button class="btn-primary grow" onclick="irAPaso(2)">Continuar →</button>
         </div>
       </div>
 
-      <!-- PASO 2: CV -->
+      <!-- PASO 2 -->
       <div class="panel" id="panel-2">
         <div class="tabs">
-          <div class="tab active" id="tab-file" onclick="switchTab('file')">📄 Subir archivo</div>
-          <div class="tab" id="tab-text" onclick="switchTab('text')">✍️ Pegar texto</div>
+          <div class="tab active" id="tab-file" onclick="cambiarModo('file')">📄 Subir archivo</div>
+          <div class="tab" id="tab-text" onclick="cambiarModo('text')">✍️ Pegar texto</div>
         </div>
 
-        <div id="mode-file">
+        <div id="modo-file">
           <div class="drop" id="drop">
             <div class="big">📤</div>
-            <div>Arrastrá tu CV (PDF o DOCX) o hacé clic para seleccionar</div>
+            <div>Arrastrá el CV (PDF o DOCX) o hacé clic para seleccionar</div>
             <div class="fname" id="fname"></div>
           </div>
           <input type="file" id="cv_file"
@@ -387,38 +208,60 @@
             style="display:none" />
         </div>
 
-        <div id="mode-text" style="display:none">
+        <div id="modo-text" style="display:none">
           <label for="cv_text">Texto del CV</label>
           <textarea id="cv_text" placeholder="Pegá acá el contenido completo del CV..." style="min-height:220px"></textarea>
         </div>
 
-        <div class="err" id="err-2"></div>
+        <div class="msg err" id="err-2"></div>
         <div class="actions">
-          <button class="btn-ghost" onclick="goStep(1)">← Volver</button>
-          <button class="btn-primary grow" id="btn-generate" onclick="generate()">Analizar CV ⚡</button>
+          <button class="btn-ghost" onclick="mostrarPanel(1)">← Volver</button>
+          <button class="btn-primary grow" id="btn-generar" onclick="procesar()">Adaptar CV ⚡</button>
         </div>
       </div>
 
-      <!-- PASO 3: RESULTADO -->
+      <!-- PASO 3 -->
       <div class="panel" id="panel-3">
         <div class="loading" id="loading">
           <div class="spinner"></div>
-          <p>Gemini está analizando el CV y redactando el feedback...</p>
+          <p id="loading-txt">Analizando el CV y la oportunidad...</p>
+          <p class="sub" id="loading-sub">Fase 1 de 2</p>
         </div>
 
-        <div id="result" style="display:none">
-          <div class="subject-box">
-            <b>ASUNTO</b>
-            <span id="result-subject"></span>
-          </div>
-          <label for="result-body">Correo generado (editable)</label>
-          <textarea id="result-body"></textarea>
+        <div id="resultado" style="display:none">
+          <div class="msg warn" id="avisos"></div>
 
-          <div class="err" id="err-3"></div>
+          <div class="bloque">
+            <h3>CV adaptado</h3>
+            <div class="descarga">
+              <div class="icono">📄</div>
+              <div class="meta">
+                <b id="docx-nombre"></b>
+                <span id="docx-info"></span>
+              </div>
+              <button class="btn-ok" onclick="descargar()">⬇ Descargar</button>
+            </div>
+          </div>
+
+          <div class="bloque">
+            <h3>Preguntas y sugerencias</h3>
+            <ul class="sugerencias" id="lista-sugerencias"></ul>
+          </div>
+
+          <div class="bloque">
+            <h3>Correo para el EP</h3>
+            <div class="subject-box">
+              <b>ASUNTO</b>
+              <span id="asunto"></span>
+            </div>
+            <textarea id="cuerpo-correo"></textarea>
+          </div>
+
+          <div class="msg err" id="err-3"></div>
           <div class="actions">
-            <button class="btn-primary" onclick="openMail()">✉️ Abrir en correo</button>
-            <button class="btn-ghost" onclick="copyMail()">📋 Copiar</button>
-            <button class="btn-ghost grow" onclick="resetAll()">🔄 Nuevo análisis</button>
+            <button class="btn-primary" onclick="abrirCorreo()">✉️ Abrir en Gmail</button>
+            <button class="btn-ghost" onclick="copiarCorreo()">📋 Copiar correo</button>
+            <button class="btn-ghost grow" onclick="reiniciar()">🔄 Nuevo análisis</button>
           </div>
         </div>
       </div>
@@ -428,271 +271,225 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // ── Prompt defaults ────────────────────────────────────────────────────────
-    const DEFAULTS = {
-      rol: `Actúa como un especialista en Selección Internacional y Auditoría de CVs. Tu objetivo es revisar el Currículum Vitae que te proporcionaré y redactar un correo de feedback personalizado y directo, estructurado bajo los estándares globales del Modelo Harvard y filtros ATS.`,
+    let modoCV = 'file';
+    let archivo = null;
+    let resultado = null;
 
-      reglas: `Aplica estrictamente las siguientes reglas internacionales de empleabilidad:
-1. Datos de contacto: nombre completo, ciudad y país, LinkedIn, correo y celular con código de país. Exigir eliminación de direcciones exactas, referencias personales o datos redundantes (fecha de nacimiento, estado civil, DNI). Fotografía opcional solo si es formal con fondo neutro.
-2. Resumen profesional: Directo, en tercera persona impersonal, máximo 5 líneas, enfocado en sectores y competencias técnicas.
-3. Formato Estructural: Una sola columna limpia con fondo blanco. Dos columnas, barras laterales, gráficos de barras o fondos de color son incompatibles con ATS.
-4. Sección Educación: Priorizar estudios superiores. Eliminar educación escolar por completo.
-5. Experiencia y Voluntariados: Redacción impersonal. Cada bullet inicia con Verbo de Acción en infinitivo (Optimizar, Diseñar, Desarrollar, Implementar, Coordinar).
-6. Enfoque en Logros: Cada función debe incluir una métrica cuantitativa o indicador de escala.
-7. Habilidades: Dividir en idiomas con nivel técnico y herramientas/hard skills. Eliminar secciones de habilidades blandas aisladas.`,
+    const $ = id => document.getElementById(id);
+    const val = id => $(id).value.trim();
 
-      tono: `CRITERIO DE EVALUACIÓN:
-- Perfil sólido → párrafo 1 motivador, validando fortalezas reales.
-- Vacíos críticos → párrafo 1 honesto, empático y realista.`,
-
-      estructura: `Genera EXCLUSIVAMENTE el correo en este formato, sin texto adicional antes ni después:
-
-Asunto: Feedback de tu CV - Programa de Prácticas Internacionales / {ep_name}
-
-Hola, {ep_first_name}.
-Espero que estés muy bien.
-
-[Párrafo 1: Evaluación del Perfil]
-
-[Párrafo 2: El Reto Estructural - Filtros ATS y Formato Harvard]
-
-[Párrafo 3: Introducción al Cuestionario]
-
-[Lista de Preguntas Directas en viñetas por cada experiencia, voluntariado o proyecto]
-
-[Párrafo de Cierre y Llamado a la Acción]
-
-Saludos cordiales,
-{reviewer_name} - Talent Development`,
-
-      limites: `OTROS LÍMITES:
-• El correo no debe exceder 400 palabras en total.
-• La lista de preguntas no debe superar 8 viñetas.
-• Cada párrafo de texto debe tener máximo 5 líneas.
-• Responder siempre en español, sin importar el idioma del CV.
-• No repetir información que ya figura explícitamente en el CV.
-• No inventar ni asumir datos que no estén en el CV.`
-    };
-
-    const LS_KEY = 'wm_prompt_config';
-
-    function loadConfig() {
-      try {
-        const s = localStorage.getItem(LS_KEY);
-        return s ? { ...DEFAULTS, ...JSON.parse(s) } : { ...DEFAULTS };
-      } catch { return { ...DEFAULTS }; }
-    }
-
-    function openDrawer() {
-      const cfg = loadConfig();
-      Object.keys(DEFAULTS).forEach(k => {
-        document.getElementById('cfg-' + k).value = cfg[k];
-      });
-      document.getElementById('config-drawer').classList.add('open');
-      document.getElementById('drawer-backdrop').classList.add('show');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeDrawer() {
-      document.getElementById('config-drawer').classList.remove('open');
-      document.getElementById('drawer-backdrop').classList.remove('show');
-      document.body.style.overflow = '';
-    }
-
-    function savePrompt() {
-      const cfg = {};
-      Object.keys(DEFAULTS).forEach(k => {
-        cfg[k] = document.getElementById('cfg-' + k).value;
-      });
-      localStorage.setItem(LS_KEY, JSON.stringify(cfg));
-      toast('Configuración guardada ✓');
-      closeDrawer();
-    }
-
-    function resetPrompt() {
-      Object.keys(DEFAULTS).forEach(k => {
-        document.getElementById('cfg-' + k).value = DEFAULTS[k];
-      });
-      localStorage.removeItem(LS_KEY);
-      toast('Valores restaurados por defecto');
-    }
-
-    // ── App state ──────────────────────────────────────────────────────────────
-    let currentStep = 1;
-    let cvMode = 'file';
-    let selectedFile = null;
-
-    function setStepper(step) {
+    function mostrarPanel(paso) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      $('panel-' + paso).classList.add('active');
       document.querySelectorAll('.step').forEach(el => {
         const s = parseInt(el.dataset.step);
-        el.classList.toggle('active', s === step);
-        el.classList.toggle('done', s < step);
+        el.classList.toggle('active', s === paso);
+        el.classList.toggle('done', s < paso);
       });
-    }
-
-    function showPanel(step) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.getElementById('panel-' + step).classList.add('active');
-      currentStep = step;
-      setStepper(step);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function showError(id, msg) {
-      const el = document.getElementById(id);
-      el.textContent = msg;
-      el.classList.add('show');
-    }
-    function clearError(id) { document.getElementById(id).classList.remove('show'); }
+    function mostrarMsg(id, texto) { const e = $(id); e.textContent = texto; e.classList.add('show'); }
+    function limpiarMsg(id) { $(id).classList.remove('show'); }
 
-    function goStep(step) {
-      if (step === 2) {
-        clearError('err-1');
-        const name = val('ep_name'), email = val('ep_email'),
-              rev  = val('reviewer_name'), opp = val('opp_name'), desc = val('opp_desc');
-        if (!name || !email || !rev || !opp || !desc) {
-          showError('err-1', 'Completá todos los campos antes de continuar.');
+    function irAPaso(paso) {
+      if (paso === 2) {
+        limpiarMsg('err-1');
+        if (!val('ep_name') || !val('ep_email') || !val('reviewer_name') || !val('opp_desc')) {
+          mostrarMsg('err-1', 'Completá nombre y correo del EP, tu nombre y la descripción de la oportunidad.');
           return;
         }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-          showError('err-1', 'Ingresá un correo del EP válido.');
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('ep_email'))) {
+          mostrarMsg('err-1', 'Ingresá un correo del EP válido.');
           return;
         }
       }
-      showPanel(step);
+      mostrarPanel(paso);
     }
 
-    function val(id) { return document.getElementById(id).value.trim(); }
-
-    function switchTab(mode) {
-      cvMode = mode;
-      document.getElementById('tab-file').classList.toggle('active', mode === 'file');
-      document.getElementById('tab-text').classList.toggle('active', mode === 'text');
-      document.getElementById('mode-file').style.display = mode === 'file' ? 'block' : 'none';
-      document.getElementById('mode-text').style.display = mode === 'text' ? 'block' : 'none';
+    function cambiarModo(modo) {
+      modoCV = modo;
+      $('tab-file').classList.toggle('active', modo === 'file');
+      $('tab-text').classList.toggle('active', modo === 'text');
+      $('modo-file').style.display = modo === 'file' ? 'block' : 'none';
+      $('modo-text').style.display = modo === 'text' ? 'block' : 'none';
     }
 
-    // Drag & drop / file picker
-    const drop      = document.getElementById('drop');
-    const fileInput = document.getElementById('cv_file');
-    drop.addEventListener('click', () => fileInput.click());
-    drop.addEventListener('dragover',  e => { e.preventDefault(); drop.classList.add('over'); });
+    const drop = $('drop'), inputFile = $('cv_file');
+    drop.addEventListener('click', () => inputFile.click());
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
     drop.addEventListener('dragleave', () => drop.classList.remove('over'));
     drop.addEventListener('drop', e => {
-      e.preventDefault();
-      drop.classList.remove('over');
-      if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+      e.preventDefault(); drop.classList.remove('over');
+      if (e.dataTransfer.files.length) setArchivo(e.dataTransfer.files[0]);
     });
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files.length) setFile(fileInput.files[0]);
+    inputFile.addEventListener('change', () => {
+      if (inputFile.files.length) setArchivo(inputFile.files[0]);
     });
 
-    function setFile(file) {
-      const name   = file.name.toLowerCase();
-      const isPdf  = file.type === 'application/pdf' || name.endsWith('.pdf');
-      const isDocx = name.endsWith('.docx') ||
-        file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-      if (!isPdf && !isDocx) {
-        showError('err-2', 'El archivo debe ser PDF o DOCX.');
+    function setArchivo(f) {
+      const n = f.name.toLowerCase();
+      if (!n.endsWith('.pdf') && !n.endsWith('.docx')) {
+        mostrarMsg('err-2', 'El archivo debe ser PDF o DOCX.');
         return;
       }
-      clearError('err-2');
-      selectedFile = file;
-      document.getElementById('fname').textContent = '✓ ' + file.name;
+      limpiarMsg('err-2');
+      archivo = f;
+      $('fname').textContent = '✓ ' + f.name;
     }
 
-    async function generate() {
-      clearError('err-2');
-      const cvText = val('cv_text');
-      if (cvMode === 'file' && !selectedFile) {
-        showError('err-2', 'Subí un PDF o DOCX del CV, o cambiá a la pestaña de texto.');
+    async function procesar() {
+      limpiarMsg('err-2');
+      if (modoCV === 'file' && !archivo) {
+        mostrarMsg('err-2', 'Subí un PDF o DOCX del CV, o cambiá a la pestaña de texto.');
         return;
       }
-      if (cvMode === 'text' && !cvText) {
-        showError('err-2', 'Pegá el texto del CV o cambiá a la pestaña de archivo.');
+      if (modoCV === 'text' && !val('cv_text')) {
+        mostrarMsg('err-2', 'Pegá el texto del CV o cambiá a la pestaña de archivo.');
         return;
       }
 
-      showPanel(3);
-      document.getElementById('loading').style.display  = 'block';
-      document.getElementById('result').style.display   = 'none';
-      clearError('err-3');
-
-      const cfg = loadConfig();
-      const fd  = new FormData();
-      fd.append('ep_name',        val('ep_name'));
-      fd.append('ep_email',       val('ep_email'));
-      fd.append('reviewer_name',  val('reviewer_name'));
-      fd.append('opp_name',       val('opp_name'));
-      fd.append('opp_desc',       val('opp_desc'));
-      fd.append('prompt_rol',       cfg.rol       || '');
-      fd.append('prompt_reglas',    cfg.reglas    || '');
-      fd.append('prompt_tono',      cfg.tono      || '');
-      fd.append('prompt_estructura',cfg.estructura || '');
-      fd.append('prompt_limites',   cfg.limites   || '');
-      if (cvMode === 'file' && selectedFile) {
-        fd.append('cv_file', selectedFile);
-      } else {
-        fd.append('cv_text', cvText);
-      }
+      mostrarPanel(3);
+      $('loading').style.display = 'block';
+      $('resultado').style.display = 'none';
+      limpiarMsg('err-3'); limpiarMsg('avisos');
 
       try {
-        const res  = await fetch('/api/generate', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Ocurrió un error al generar el feedback.');
-        document.getElementById('result-subject').textContent = data.subject;
-        document.getElementById('result-body').value          = data.body;
-        document.getElementById('loading').style.display      = 'none';
-        document.getElementById('result').style.display       = 'block';
+        // ── Fases 1-3 ──────────────────────────────────────────────────────
+        $('loading-txt').textContent = 'Leyendo el CV y la oportunidad...';
+        $('loading-sub').textContent = 'Paso 1 de 2 · unos 10 segundos';
+
+        const fd = new FormData();
+        fd.append('opp_desc', val('opp_desc'));
+        fd.append('opp_name', val('opp_name'));
+        if (modoCV === 'file') fd.append('cv_file', archivo);
+        else fd.append('cv_text', val('cv_text'));
+
+        const analisis = await pedir('/api/analizar', { method: 'POST', body: fd });
+
+        // ── Fases 4-7 ──────────────────────────────────────────────────────
+        $('loading-txt').textContent = 'Reescribiendo el CV y verificando que no invente nada...';
+        $('loading-sub').textContent = 'Paso 2 de 2 · puede tardar hasta un minuto';
+
+        resultado = await pedir('/api/generar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            corrida_id: analisis.corrida_id,
+            cv_json: analisis.cv_json,
+            jd_json: analisis.jd_json,
+            matching: analisis.matching,
+            datos_ep: {
+              ep_name: val('ep_name'), ep_email: val('ep_email'),
+              reviewer_name: val('reviewer_name'), opp_name: val('opp_name'),
+            },
+          }),
+        });
+
+        pintar(resultado, analisis.avisos || []);
       } catch (e) {
-        document.getElementById('loading').style.display = 'none';
-        document.getElementById('result').style.display  = 'block';
-        showError('err-3', e.message);
+        $('loading').style.display = 'none';
+        $('resultado').style.display = 'block';
+        mostrarMsg('err-3', e.message);
       }
     }
 
-    function openMail() {
-      const to      = val('ep_email');
-      const subject = document.getElementById('result-subject').textContent;
-      const body    = document.getElementById('result-body').value;
-      const link = `https://mail.google.com/mail/?view=cm&fs=1`
-        + `&to=${encodeURIComponent(to)}`
-        + `&su=${encodeURIComponent(subject)}`
-        + `&body=${encodeURIComponent(body)}`;
-      window.open(link, '_blank');
+    async function pedir(url, opciones) {
+      const res = await fetch(url, opciones);
+      let data;
+      try { data = await res.json(); }
+      catch { throw new Error('El servidor devolvió una respuesta inesperada.'); }
+      if (!res.ok) throw new Error(data.detail || 'Ocurrió un error al procesar.');
+      return data;
     }
 
-    async function copyMail() {
-      const subject = document.getElementById('result-subject').textContent;
-      const body    = document.getElementById('result-body').value;
-      const full    = `Asunto: ${subject}\n\n${body}`;
+    function pintar(r, avisosPrevios) {
+      $('docx-nombre').textContent = r.filename;
+      const kb = Math.round(atob(r.docx_base64).length / 1024);
+      $('docx-info').textContent =
+        `Word · ${kb} KB` + (r.campos_incompletos.length
+          ? ` · ${r.campos_incompletos.length} campo(s) por completar`
+          : '');
+
+      const ul = $('lista-sugerencias');
+      ul.innerHTML = '';
+      if (!r.sugerencias.length) {
+        ul.innerHTML = '<li>No se encontraron vacíos importantes para esta oportunidad.</li>';
+      }
+      r.sugerencias.forEach(s => {
+        const li = document.createElement('li');
+        if (s.tipo === 'sugerencia') li.className = 'sug';
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = s.tipo === 'pregunta' ? '❓ Pregunta' : '💡 Sugerencia';
+        li.appendChild(tag);
+        li.appendChild(document.createTextNode(s.texto));
+        ul.appendChild(li);
+      });
+
+      $('asunto').textContent = r.asunto_correo;
+      $('cuerpo-correo').value = r.cuerpo_correo;
+
+      const avisos = [...avisosPrevios, ...(r.avisos || [])];
+      if (avisos.length) mostrarMsg('avisos', avisos.join('  '));
+
+      $('loading').style.display = 'none';
+      $('resultado').style.display = 'block';
+    }
+
+    function descargar() {
+      if (!resultado) return;
+      const bin = atob(resultado.docx_base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = resultado.filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast('CV descargado ✓');
+    }
+
+    function abrirCorreo() {
+      const link = 'https://mail.google.com/mail/?view=cm&fs=1'
+        + '&to=' + encodeURIComponent(val('ep_email'))
+        + '&su=' + encodeURIComponent($('asunto').textContent)
+        + '&body=' + encodeURIComponent($('cuerpo-correo').value);
+      window.open(link, '_blank');
+      toast('No te olvides de adjuntar el CV descargado');
+    }
+
+    async function copiarCorreo() {
+      const texto = `Asunto: ${$('asunto').textContent}\n\n${$('cuerpo-correo').value}`;
       try {
-        await navigator.clipboard.writeText(full);
-        toast('Correo copiado al portapapeles ✓');
+        await navigator.clipboard.writeText(texto);
+        toast('Correo copiado ✓');
       } catch {
-        document.getElementById('result-body').select();
+        $('cuerpo-correo').select();
         document.execCommand('copy');
         toast('Correo copiado ✓');
       }
     }
 
-    function resetAll() {
-      ['ep_name','ep_email','reviewer_name','opp_name','opp_desc','cv_text','result-body']
-        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-      selectedFile = null;
-      fileInput.value = '';
-      document.getElementById('fname').textContent = '';
-      document.getElementById('result-subject').textContent = '';
-      ['err-1','err-2','err-3'].forEach(clearError);
-      switchTab('file');
-      showPanel(1);
+    function reiniciar() {
+      ['ep_name','ep_email','reviewer_name','opp_name','opp_desc','cv_text','cuerpo-correo']
+        .forEach(id => { const e = $(id); if (e) e.value = ''; });
+      archivo = null; resultado = null; inputFile.value = '';
+      $('fname').textContent = '';
+      $('asunto').textContent = '';
+      ['err-1','err-2','err-3','avisos'].forEach(limpiarMsg);
+      cambiarModo('file');
+      mostrarPanel(1);
     }
 
     function toast(msg) {
-      const t = document.getElementById('toast');
+      const t = $('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      setTimeout(() => t.classList.remove('show'), 2600);
     }
   </script>
 </body>
