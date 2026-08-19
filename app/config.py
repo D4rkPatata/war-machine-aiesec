@@ -7,8 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIR_DATA = RAIZ / "data"
-DIR_STATIC = RAIZ / "static"
-PLANTILLA_TAGS = DIR_DATA / "template_cv_tags.docx"
+# Vercel sirve `public/` como asset estático desde la CDN, sin pasar por la
+# función. El frontend vive ahí por eso: es lo que ya funcionaba en `main`.
+DIR_PUBLIC = RAIZ / "public"
 
 
 class Settings(BaseSettings):

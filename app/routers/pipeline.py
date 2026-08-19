@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from ..config import PLANTILLA_TAGS, get_settings
+from ..config import get_settings
 from ..logging_conf import logger_corrida
+from ..plantilla import plantilla_bytes
 from ..schemas.api import (
     PeticionGeneracion,
     RespuestaAnalisis,
@@ -160,5 +161,5 @@ async def health():
         "gemini_configurado": cfg.configurado,
         "modelo": cfg.gemini_model,
         "modelo_embeddings": cfg.gemini_embed_model,
-        "plantilla": PLANTILLA_TAGS.exists(),
+        "plantilla": len(plantilla_bytes()) > 0,
     }

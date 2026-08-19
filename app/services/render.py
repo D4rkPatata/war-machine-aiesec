@@ -25,9 +25,9 @@ import unicodedata
 
 from docxtpl import DocxTemplate, RichText
 
-from ..config import PLANTILLA_TAGS
 from ..fechas import formatear_rango
 from ..logging_conf import LoggerCorrida
+from ..plantilla import plantilla_bytes
 from ..schemas.generacion import CVGenerado
 
 TEXTO_FALTA = "[FALTA COMPLETAR]"
@@ -172,16 +172,13 @@ def ejecutar(
     cv: CVGenerado, *, log: LoggerCorrida, puesto: str = ""
 ) -> tuple[bytes, str, list[str]]:
     """Devuelve (bytes del .docx, nombre de archivo, campos incompletos)."""
-    if not PLANTILLA_TAGS.exists():
-        raise ErrorRender(
-            f"Falta la plantilla {PLANTILLA_TAGS.name}. "
-            "Generala con: python scripts/build_template.py"
-        )
-
     contexto, faltantes = construir_contexto(cv)
 
     try:
-        doc = DocxTemplate(PLANTILLA_TAGS)
+        # La plantilla se construye en proceso, no se lee de disco: en
+        # serverless un archivo que no es .py depende de que el bundler lo
+        # incluya, y ese fue el modo de falla que rompió el primer deploy.
+        doc = DocxTemplate(io.BytesIO(plantilla_bytes()))
         doc.render(contexto)
         buffer = io.BytesIO()
         doc.save(buffer)

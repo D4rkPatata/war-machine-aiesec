@@ -1,14 +1,14 @@
-# `includeFiles: "**"` en vercel.json sube todo el proyecto, porque data/ y
-# static/ no los alcanza el rastreo de imports de Python. Acá se recorta lo
-# que no hace falta en runtime.
+# La app no necesita ningún archivo que no sea .py: la plantilla .docx se
+# construye en memoria desde app/plantilla.py, y el frontend lo sirve Vercel
+# como estático desde public/. Todo lo de acá es solo de desarrollo.
 
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
-# Solo se usan en desarrollo
 scripts/
 samples/
+data/
 salida_prueba/
 README.md
