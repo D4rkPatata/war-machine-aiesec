@@ -47,10 +47,33 @@ def es_actual(texto: str | None) -> bool:
     return any(pal in bajo for pal in PALABRAS_ACTUAL)
 
 
+def es_placeholder(texto: str | None) -> bool:
+    """True si el texto es un marcador sin completar, no una fecha real.
+
+    Muchas plantillas de CV se entregan con "xx/xxxx" o "mm/aaaa" sin
+    reemplazar. Sin esto se renderizan literales en el CV final, que es peor
+    que dejar el campo vacío: al menos vacío sale como [FALTA COMPLETAR].
+    """
+    if not texto:
+        return False
+    limpio = texto.strip().lower()
+    if not limpio:
+        return False
+    # "Present" / "Actualidad" son fechas válidas y no tienen dígitos: hay que
+    # descartarlas antes del chequeo de abajo, o se pierde el "– Present" de
+    # todos los trabajos actuales.
+    if es_actual(limpio):
+        return False
+    # Sin un solo dígito real, no puede ser una fecha.
+    if not any(c.isdigit() for c in limpio):
+        return True
+    return bool(re.fullmatch(r"[x\s/\-–.]*", limpio))
+
+
 def parsear(texto: str | None, *, hoy: date | None = None) -> tuple[int, int] | None:
     """Devuelve (año, mes) o None. Si no hay mes explícito asume enero, que es
     el sesgo conservador: no infla los meses de experiencia calculados."""
-    if not texto or not texto.strip():
+    if not texto or not texto.strip() or es_placeholder(texto):
         return None
 
     if es_actual(texto):
@@ -97,8 +120,8 @@ def formatear_rango(inicio: str | None, fin: str | None) -> str:
     """Rango listo para el .docx. Preserva el texto original del CV; solo
     normaliza el separador. Devuelve "" si no hay nada, para que la Fase 7
     ponga el placeholder."""
-    i = (inicio or "").strip()
-    f = (fin or "").strip()
+    i = "" if es_placeholder(inicio) else (inicio or "").strip()
+    f = "" if es_placeholder(fin) else (fin or "").strip()
     if i and f:
         return f"{i} – {f}"
     return i or f or ""

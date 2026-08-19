@@ -38,6 +38,7 @@ modelo y el dominio, la posición dentro de la distribución no.
 
 from __future__ import annotations
 
+import re
 import statistics
 
 from ..config import get_settings
@@ -49,6 +50,30 @@ from ..schemas.oportunidad import OportunidadExtraida
 from . import gemini, rubrica
 
 TOP_EVIDENCIAS = 3
+
+# "1 to 3 years of experience", "mínimo 2 años", "at least 18 months".
+# Se captura el primer número, que es el mínimo pedido.
+_RE_DURACION = re.compile(
+    r"(\d+(?:[.,]\d+)?)\s*(?:\+|-|–|to|a|or more|y mas|y más)?\s*"
+    r"(?:\d+(?:[.,]\d+)?)?\s*(years?|años?|anios?|meses|months?)",
+    re.IGNORECASE,
+)
+
+
+def _meses_requeridos(texto: str) -> int | None:
+    """Meses mínimos que pide un requisito de duración, o None si no lo es.
+
+    Un requisito como "1 to 3 years of experience" no se puede resolver
+    comparando texto: tokeniza a {1, 3}, que no significa nada. La duración
+    de la experiencia es un cálculo sobre las fechas del CV, no una palabra
+    que esté o no esté escrita en él.
+    """
+    m = _RE_DURACION.search(texto)
+    if not m:
+        return None
+    cantidad = float(m.group(1).replace(",", "."))
+    unidad = m.group(2).lower()
+    return round(cantidad * (1 if unidad.startswith(("mes", "month")) else 12))
 
 
 def _normalizar_z(cos: float, mediana: float, p90: float) -> float:
@@ -105,9 +130,12 @@ async def ejecutar(
     # mucho más que "campañas" dentro del requisito "campañas B2B".
     pesos = idf(textos_ev + textos_req)
 
+    meses_cv, _ = rubrica.meses_experiencia(cv)
+
     resultados: list[ResultadoRequisito] = []
     puntaje_ruta: dict[str, float] = {}
     rescatados = 0
+    por_duracion = 0
 
     for (texto_req, tipo), fila in zip(items, matriz):
         toks = tokens(texto_req)
@@ -129,6 +157,18 @@ async def ejecutar(
         estado = _clasificar(mejor_lex, z)
         if estado == "match_parcial" and mejor_lex < get_settings().umbral_lexico_parcial:
             rescatados += 1
+
+        # Los requisitos de duración se resuelven con las fechas del CV, no
+        # con la comparación de texto, que para ellos no significa nada.
+        requeridos = _meses_requeridos(texto_req)
+        if requeridos:
+            por_duracion += 1
+            if meses_cv >= requeridos:
+                estado = "match_directo"
+            elif meses_cv >= requeridos * 0.6:
+                estado = "match_parcial"
+            else:
+                estado = "gap"
 
         resultados.append(
             ResultadoRequisito(
@@ -164,6 +204,8 @@ async def ejecutar(
         parciales=conteo["match_parcial"],
         gaps=conteo["gap"],
         rescates_semanticos=rescatados,
+        por_duracion=por_duracion,
+        meses_cv=meses_cv,
         cos_mediana=round(mediana, 3),
         cos_p90=round(p90, 3),
         a_preguntar=sum(1 for s in senales if s.vale_preguntar),

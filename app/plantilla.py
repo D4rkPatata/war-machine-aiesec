@@ -240,7 +240,12 @@ def construir():
     ctrl(doc, "{%p if x.cargo %}")
     p(doc, "WM Cargo", "{{ x.cargo }}")
     ctrl(doc, "{%p endif %}")
+    # Muchos CVs no tienen párrafo de prosa: todo el contenido va en viñetas.
+    # Sin el condicional queda una línea en blanco entre el cargo y "Key
+    # achievements:".
+    ctrl(doc, "{%p if x.descripcion %}")
     p(doc, "WM Cuerpo", "{{ x.descripcion }}")
+    ctrl(doc, "{%p endif %}")
     ctrl(doc, "{%p if x.logros %}")
     p(doc, "WM Logros", "Key achievements:")
     ctrl(doc, "{%p endif %}")

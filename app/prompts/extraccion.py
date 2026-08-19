@@ -52,14 +52,65 @@ CAMPOS QUE REQUIEREN CRITERIO:
   fundado, cofundado o tenido un negocio propio. Ser "proactivo" o tener
   "mentalidad emprendedora" como soft skill NO cuenta.
 
-- `soft_skills_mencionadas` / `hard_skills_mencionadas`: extraé las que el CV
-  nombre, vengan de una sección de habilidades o del cuerpo de una
-  experiencia. Soft = interpersonales/actitudinales (liderazgo, comunicación).
-  Hard = técnicas/herramientas (Python, Excel, SEO, Figma).
+- `conocimientos` vs `hard_skills_mencionadas`: son dos campos DISTINTOS con
+  usos distintos, y es normal que se solapen.
 
-- `logros`: si la experiencia tiene bullets bajo "Logros", "Resultados" o
-  similar, van ahí uno por uno. Si la descripción es un bloque de texto sin
-  bullets, va entera en `descripcion` y `logros` queda vacío."""
+  `conocimientos` es la sección de herramientas y conocimientos DEL CV, tal
+  como está escrita, y es lo que se va a imprimir en la sección SKILLS del CV
+  final. Suele venir bajo un título como "CONOCIMIENTOS", "PROGRAMS",
+  "SKILLS", "HERRAMIENTAS" o "TECHNICAL SKILLS". Copiá esas líneas tal cual.
+    PROGRAMS
+      Database experience with Oracle and PostgreSQL
+      Programming languages: C/C++, Java 11–17
+    -> conocimientos: ["Database experience with Oracle and PostgreSQL",
+                       "Programming languages: C/C++, Java 11–17"]
+
+  `hard_skills_mencionadas` es un campo de ANÁLISIS, no se imprime. Ahí va
+  cada habilidad técnica suelta que aparezca en CUALQUIER parte del CV,
+  incluidas las que estén dentro de un logro o de una descripción de puesto.
+    -> ["Oracle", "PostgreSQL", "C/C++", "Java 11–17", "SparkSQL", ...]
+
+  NO metas en `conocimientos` cosas que no sean herramientas ni
+  conocimientos: los proyectos académicos, los premios y los pasatiempos no
+  van ahí. Si el CV tiene una sección que no encaja en ningún campo del
+  schema, omitila.
+
+- `soft_skills_mencionadas`: habilidades interpersonales o actitudinales
+  (liderazgo, comunicación, trabajo en equipo). También es un campo de
+  análisis y no se imprime.
+
+- `logros` vs `descripcion`: TODA viñeta que cuelgue de una experiencia va a
+  `logros`, una por elemento. NO hace falta que exista un encabezado "Logros"
+  o "Achievements": la enorme mayoría de los CVs pone las viñetas directo
+  bajo el cargo, sin ningún título encima, y esas son igual de logros.
+    NOVATRONIC S.A.C — Software Engineer
+    - Technical incident resolution with a strong analytical approach.
+    - Software development for financial transactions.
+  Eso son DOS logros, no una descripción de dos oraciones.
+  `descripcion` es solo para el párrafo de prosa corrida que a veces aparece
+  antes de las viñetas. Si no hay tal párrafo, `descripcion` va vacía y todo
+  el contenido va en `logros`. Si el bloque es prosa sin viñetas, ahí sí va
+  entero en `descripcion`.
+
+- CURSOS Y CERTIFICACIONES: si el CV tiene una sección de cursos,
+  certificaciones, diplomados o capacitaciones ("COURSES & CERTIFICATIONS",
+  "Cursos", "Certificaciones"), cada entrada va en `educacion` con
+  `tipo: "curso"`, usando la entidad que lo dictó como `institucion` y el
+  nombre del curso como `titulo`.
+    University of Michigan / Python Programming
+      -> educacion: {{institucion: "University of Michigan",
+                     titulo: "Python Programming", tipo: "curso"}}
+  El tema del curso puede además figurar en `hard_skills_mencionadas`, pero
+  la entrada de `educacion` NO se puede omitir.
+
+- TEXTO DE PLANTILLA SIN COMPLETAR: algunos CVs traen marcadores que la
+  persona se olvidó de reemplazar, como "(Colocar soft skills)",
+  "[Tu nombre]" o "Lorem ipsum". Eso NO es contenido: ignoralo por completo y
+  dejá el campo vacío o en null.
+  Con las fechas, conservá la parte que SÍ es real y descartá solo la que no:
+    "xx/2018 – xx/2024" -> fecha_inicio: "2018", fecha_fin: "2024"
+    "xx/xxxx – xx/xxxx" -> fecha_inicio: null, fecha_fin: null
+  Tirar un año verdadero porque le falta el mes le borra información al CV."""
 
 
 SYSTEM_JD = """Sos un extractor de datos. Convertís la descripción de una

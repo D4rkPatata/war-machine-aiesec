@@ -16,6 +16,7 @@ import asyncio
 import random
 from typing import TypeVar
 
+import httpx
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
@@ -97,12 +98,31 @@ def _traducir(e: Exception) -> ErrorGemini:
             reintentable=True,
         )
 
-    if isinstance(e, (asyncio.TimeoutError, TimeoutError)):
+    # httpx.TimeoutException NO hereda de TimeoutError de Python: hereda de
+    # httpx.TransportError. Sin esta rama, un timeout de lectura caía al
+    # `except` genérico de abajo, y como `str(httpx.ReadTimeout())` es la
+    # cadena vacía el usuario recibía "Error inesperado al comunicarse con
+    # Gemini: " sin ninguna causa. Peor: no quedaba marcado como reintentable,
+    # así que abortaba la corrida entera en vez de volver a intentar.
+    if isinstance(e, (asyncio.TimeoutError, TimeoutError, httpx.TimeoutException)):
         return ErrorGemini(
             "Gemini tardó demasiado en responder.", codigo=504, reintentable=True
         )
 
-    return ErrorGemini(f"Error inesperado al comunicarse con Gemini: {e}", codigo=502)
+    # Cortes de conexión, DNS, TLS: todos transitorios.
+    if isinstance(e, httpx.TransportError):
+        return ErrorGemini(
+            "Se cortó la conexión con Gemini. Intentá de nuevo.",
+            codigo=502,
+            reintentable=True,
+        )
+
+    # Nunca devolver un mensaje vacío: varias excepciones de red tienen str()
+    # en blanco y dejan al usuario sin ninguna pista de qué pasó.
+    detalle = str(e).strip() or type(e).__name__
+    return ErrorGemini(
+        f"Error inesperado al comunicarse con Gemini: {detalle}", codigo=502
+    )
 
 
 async def _con_reintentos(coro_fn, log: LoggerCorrida, etiqueta: str):

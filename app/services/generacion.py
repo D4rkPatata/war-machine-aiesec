@@ -221,12 +221,22 @@ async def ejecutar(
 
     generado = _forzar_campos_literales(generado, cv, log)
 
+    logros_fuente = sum(len(x.logros) for x in cv.experiencia_laboral)
+    logros_salida = sum(len(x.logros) for x in generado.experiencia_laboral)
     log.fase(
         4,
         "CV adaptado generado",
         intento=intento,
         experiencias=len(generado.experiencia_laboral),
-        logros=sum(len(x.logros) for x in generado.experiencia_laboral),
+        # Los dos juntos: `logros=0` a secas no distingue "el CV no tenía
+        # logros" de "los descartamos todos", que son problemas opuestos.
+        logros=f"{logros_salida}/{logros_fuente}",
         con_feedback="sí" if feedback_validador else "no",
     )
+    if logros_fuente == 0:
+        log.fase(
+            4,
+            "el CV fuente no tiene logros en ninguna experiencia: el CV de "
+            "salida va a quedar sin bullets",
+        )
     return generado

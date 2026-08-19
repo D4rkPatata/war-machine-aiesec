@@ -50,7 +50,9 @@ class Settings(BaseSettings):
     min_chars_texto_pdf: int = 200
     max_bytes_archivo: int = 8 * 1024 * 1024
 
-    timeout_gemini: float = 90.0
+    # 60s por llamada. Con reintentos de red (3) y del validador (2), un
+    # timeout más alto acumula muy por encima del límite de la función.
+    timeout_gemini: float = 60.0
     reintentos_red: int = 3
 
     log_level: str = "INFO"

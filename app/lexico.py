@@ -21,8 +21,22 @@ VACIAS = {
     "habilidad", "habilidades", "nivel", "niveles", "area", "areas", "trabajo",
     "puesto", "empresa", "ano", "anos", "minimo", "minima", "maximo",
     "deseable", "deseables", "requisito", "requisitos", "afines", "similar",
-    "similares", "previa", "previo", "excluyente", "and", "the", "for", "with",
+    "similares", "previa", "previo", "excluyente",
     "buen", "buena", "solido", "solida", "fuerte", "activa", "activo",
+    # Inglés: la oportunidad se extrae SIEMPRE en inglés (Fase 2b) y el CV
+    # sale traducido (Fase 2c), así que sin estas los requisitos quedan
+    # llenos de palabras que están en todos lados y no discriminan nada.
+    "and", "the", "for", "with", "from", "that", "this", "these", "those",
+    "are", "was", "were", "has", "have", "had", "will", "would", "can",
+    "experience", "experienced", "knowledge", "ability", "abilities",
+    "skill", "skills", "proficiency", "proficient", "understanding",
+    "years", "year", "months", "month", "level", "strong", "good", "solid",
+    "excellent", "required", "requirement", "requirements", "desirable",
+    "preferred", "preferably", "plus", "advantage", "minimum", "least",
+    "related", "relevant", "similar", "such", "including", "include",
+    "work", "working", "role", "position", "job", "company", "team", "area",
+    "using", "use", "based", "management", "support", "other", "any", "all",
+    "candidate", "must", "should", "able", "field", "career", "background",
 }
 
 # Sufijos ordenados de más largo a más corto: se corta el primero que aplique.

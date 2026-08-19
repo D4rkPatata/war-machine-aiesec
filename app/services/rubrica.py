@@ -80,6 +80,23 @@ def _ingles(cv: CVExtraido, jd: OportunidadExtraida) -> SenalRubrica:
     )
 
 
+def meses_experiencia(cv: CVExtraido) -> tuple[int, int]:
+    """(meses acumulados, experiencias sin fechas legibles).
+
+    La usa también la Fase 3: un requisito como "1 to 3 years of experience"
+    no se puede resolver comparando texto — es un cálculo sobre fechas.
+    """
+    meses = 0
+    sin_fechas = 0
+    for x in cv.experiencia_laboral:
+        m = meses_entre(x.fecha_inicio, x.fecha_fin)
+        if m is None:
+            sin_fechas += 1
+        else:
+            meses += m
+    return meses, sin_fechas
+
+
 def _experiencia(cv: CVExtraido) -> SenalRubrica:
     if not cv.experiencia_laboral:
         return SenalRubrica(
@@ -89,14 +106,7 @@ def _experiencia(cv: CVExtraido) -> SenalRubrica:
             vale_preguntar=True,
         )
 
-    meses_total = 0
-    sin_fechas = 0
-    for x in cv.experiencia_laboral:
-        m = meses_entre(x.fecha_inicio, x.fecha_fin)
-        if m is None:
-            sin_fechas += 1
-        else:
-            meses_total += m
+    meses_total, sin_fechas = meses_experiencia(cv)
 
     if sin_fechas:
         return SenalRubrica(

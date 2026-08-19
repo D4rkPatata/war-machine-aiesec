@@ -19,6 +19,32 @@ from . import gemini
 
 MAX_SUGERENCIAS = 8
 
+# El modelo mete el saludo dentro del párrafo aunque el prompt se lo prohíba,
+# y como `armar_correo` agrega el suyo, el correo salía con "Hola Daniel,"
+# dos veces seguidas. Una instrucción en el prompt no es una garantía; esto sí.
+_RE_SALUDO = re.compile(
+    # El \b evita que «Holanda es un país.» se lea como el saludo «Hola».
+    r"^\s*(hola|estimad[oa]|buenos d[ií]as|buenas tardes|querid[oa])\b"
+    # El nombre del saludo no puede contener puntuación: sin excluir "," y ":"
+    # del medio, en «Estimada María: revisé tu CV y me parece sólido.» el
+    # cuantificador se comía la frase entera hasta el punto final.
+    r"[^.!?,:\n]{0,40}[,.:!]\s*",
+    re.IGNORECASE,
+)
+# Lo mismo con la firma, que el sistema también agrega aparte.
+_RE_FIRMA = re.compile(
+    r"\s*(saludos( cordiales)?|un abrazo|atentamente|quedo atent[oa])\s*[,.]?\s*$",
+    re.IGNORECASE,
+)
+
+
+def _sin_saludo_ni_firma(texto: str) -> str:
+    """Saca el saludo y la firma que el modelo agrega de más."""
+    t = _RE_SALUDO.sub("", texto.strip())
+    t = _RE_FIRMA.sub("", t).strip()
+    # Si sacar el saludo dejó la frase empezando en minúscula, se corrige.
+    return t[:1].upper() + t[1:] if t else t
+
 # Cualquier rastro del sistema de evaluación interno.
 _PROHIBIDO = re.compile(
     r"(\d+\s*%|\bpuntaj\w*|\bpuntúa\w*|\bpuntua\w*|\bpunto[s]?\s+(de|en|sobre)\b"
@@ -89,7 +115,7 @@ def _sanear(paquete: PaqueteFeedback, *, log: LoggerCorrida) -> PaqueteFeedback:
 
     parrafos_fuera = 0
     for campo in ("correo_reconocimiento", "correo_introduccion", "correo_cierre"):
-        texto = _limpiar_markdown(getattr(paquete, campo))
+        texto = _sin_saludo_ni_firma(_limpiar_markdown(getattr(paquete, campo)))
         if _PROHIBIDO.search(texto):
             parrafos_fuera += 1
             texto = ""
